@@ -11,6 +11,7 @@ import org.bukkit.permissions.PermissionDefault
 import org.bukkit.entity.Player
 import org.bukkit.persistence.PersistentDataType
 import org.bukkit.plugin.java.JavaPlugin
+import uk.ewancroft.chronicler.support.SupportNotice
 import uk.ewancroft.chronicler.command.ChroniclerCommand
 import uk.ewancroft.chronicler.command.ChroniclerExpansion
 import uk.ewancroft.chronicler.config.Messages
@@ -111,6 +112,7 @@ class Chronicler : JavaPlugin() {
         // The newspaper typesetter uses Java2D; never let it touch a display.
         if (System.getProperty("java.awt.headless") == null) System.setProperty("java.awt.headless", "true")
         saveDefaultConfig()
+        SupportNotice.maybeLog(dataFolder, { logger.info(it) })
         val messagesFile = File(dataFolder, "messages.yml")
         if (!messagesFile.exists()) {
             saveResource("messages.yml", false)
