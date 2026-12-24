@@ -62,8 +62,6 @@ class NewspaperReader(
         return true
     }
 
-    // ---- Printed edition ---------------------------------------------------
-
     private fun showPrinted(player: Player, issue: Newspaper, pages: List<NewspaperPack.PageGlyphs>, index: Int) {
         val page = pages[index]
         val image = Component.text(page.text)
@@ -86,8 +84,6 @@ class NewspaperReader(
         }
         player.showDialog(dialog(title(issue, "Page ${index + 1} of ${pages.size}"), listOf(body), buttons, columns = 3))
     }
-
-    // ---- Text edition ------------------------------------------------------
 
     private fun showFront(player: Player, issue: Newspaper) {
         val sections = issue.sections.filter { it.stories.isNotEmpty() }
@@ -139,8 +135,6 @@ class NewspaperReader(
         )
         player.showDialog(dialog(title(issue, section.title), bodies, buttons, columns = 3))
     }
-
-    // ---- Dialog plumbing ---------------------------------------------------
 
     private fun dialog(title: Component, bodies: List<DialogBody>, buttons: List<ActionButton>, columns: Int): Dialog =
         Dialog.create { factory ->
