@@ -190,7 +190,6 @@ class LogParser(
         val timestamp = parseTimestamp(date, time)
         val events = mutableListOf<ChronicleEvent>()
 
-        // Player join
         if (tracking.social) {
             JOIN.find(message)?.let { m ->
                 events.add(ChronicleEvent(
@@ -203,7 +202,6 @@ class LogParser(
             }
         }
 
-        // Player quit
         if (tracking.social) {
             QUIT.find(message)?.let { m ->
                 events.add(ChronicleEvent(
@@ -216,7 +214,6 @@ class LogParser(
             }
         }
 
-        // Advancement
         if (tracking.advancements) {
             ADVANCEMENT.find(message)?.let { m ->
                 val name = m.groupValues[2]
@@ -234,7 +231,6 @@ class LogParser(
             }
         }
 
-        // Chat
         if (tracking.chat) {
             CHAT.find(message)?.let { m ->
                 events.add(ChronicleEvent(

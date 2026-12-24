@@ -169,8 +169,6 @@ class Contributions(
         return updated
     }
 
-    // ---- Poll ----------------------------------------------------------------
-
     @Synchronized
     fun poll(): Poll? = data.poll
 
@@ -205,8 +203,6 @@ class Contributions(
         save()
         return true
     }
-
-    // ---- Printing --------------------------------------------------------------
 
     /** Sections for the next issue: approved letters and classifieds, and the poll results. */
     @Synchronized

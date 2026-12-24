@@ -100,8 +100,6 @@ class NewspaperTypesetter(
         return pages
     }
 
-    // ---- Page furniture ----------------------------------------------------
-
     private fun drawFrontHead(g: Graphics2D, newspaper: Newspaper, lead: Story?): Int {
         var y = MARGIN
         // Ears above the masthead
@@ -197,8 +195,6 @@ class NewspaperTypesetter(
         g.font = smallCaps; g.color = muted
         centre(g, "— $pageNumber —", height - MARGIN + 6)
     }
-
-    // ---- Content -----------------------------------------------------------
 
     /** A drop cap needs at least three lines to sit beside; short leads start plainly. */
     private fun leadBody(story: Story): List<Fragment> = paragraph(story.body, dropCap = story.body.length > 160)
@@ -390,8 +386,6 @@ class NewspaperTypesetter(
         return best?.let { word.substring(0, it) to word.substring(it) }
     }
 
-    // ---- Flow --------------------------------------------------------------
-
     /**
      * Places fragments into the page's columns and returns what did not fit.
      * When everything fits, the columns are balanced to a common height.
@@ -479,8 +473,6 @@ class NewspaperTypesetter(
         g.stroke = BasicStroke(1.5f)
         g.drawRect(x, y, cell * 8, cell * 8)
     }
-
-    // ---- Helpers -----------------------------------------------------------
 
     private fun blankPage(): BufferedImage {
         val image = BufferedImage(PAGE_WIDTH, PAGE_HEIGHT, BufferedImage.TYPE_INT_RGB)

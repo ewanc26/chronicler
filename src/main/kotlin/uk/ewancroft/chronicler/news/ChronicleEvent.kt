@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class EventType {
-    // Existing
     DEATH,
     KILL,
     PVP_KILL,
