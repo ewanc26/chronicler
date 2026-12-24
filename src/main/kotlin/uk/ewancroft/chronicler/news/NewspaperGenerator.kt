@@ -335,6 +335,8 @@ class NewspaperGenerator(
         return listOf(NewspaperSection("Social", stories.take(maxStories)))
     }
 
+    // Integrations (Towny, Lands, mcMMO, LuckPerms, QuickShop, NuVotifier)
+
     private fun generateCivicAffairs(events: List<ChronicleEvent>): List<NewspaperSection> {
         val civic = setOf(EventType.TOWN_FOUNDED, EventType.TOWN_FALLEN, EventType.TOWN_JOINED, EventType.NATION_FOUNDED,
             EventType.NATION_FALLEN, EventType.NATION_JOINED, EventType.WAR_DECLARED, EventType.WAR_ENDED)
