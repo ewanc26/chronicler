@@ -80,6 +80,17 @@ class NewspaperGeneratorTest {
     }
 
     @Test
+    fun `top hunter story spells favourite in British English`() {
+        store.record(event(EventType.KILL, details = mapOf("entity" to "zombie")))
+        val gen = NewspaperGenerator(store, config, llmProvider = null, llmEnabled = false, logger = logger)
+        val newspaper = gen.generate(1, 0L, System.currentTimeMillis())
+
+        val hunting = newspaper.sections.find { it.title == "Hunting Grounds" }
+        assertNotNull(hunting)
+        assertEquals("1 kills this cycle. Favourite: zombie.", hunting.stories.first().body)
+    }
+
+    @Test
     fun `generate creates Hunting Grounds section when kills exist`() {
         store.record(event(EventType.KILL, details = mapOf("entity" to "zombie")))
         val gen = NewspaperGenerator(store, config, llmProvider = null, llmEnabled = false, logger = logger)
