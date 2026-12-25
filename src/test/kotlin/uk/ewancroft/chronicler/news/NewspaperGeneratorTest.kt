@@ -87,7 +87,7 @@ class NewspaperGeneratorTest {
 
         val hunting = newspaper.sections.find { it.title == "Hunting Grounds" }
         assertNotNull(hunting)
-        assertEquals("1 kills this cycle. Favourite: zombie.", hunting.stories.first().body)
+        assertEquals("1 kill this cycle. Favourite: zombie.", hunting.stories.first().body)
     }
 
     @Test
@@ -380,5 +380,39 @@ class NewspaperGeneratorTest {
             assertTrue(section.stories.any { it.headline == "LLM Story" },
                 "Section '$section' should use LLM output but doesn't")
         }
+    }
+
+    private fun storyTexts(): List<String> {
+        val roomy = config.copy(storiesPerSection = 200)
+        val privacy = PrivacyConfig(
+            includePrivateMessages = true,
+            includeChatExcerpts = false,
+            includeCoordinates = false,
+            excludedPlayers = emptySet(),
+        )
+        val gen = NewspaperGenerator(store, roomy, llmProvider = null, llmEnabled = false, logger = logger, privacyConfig = privacy)
+        return gen.generate(1, 0L, System.currentTimeMillis()).sections
+            .flatMap { it.stories }
+            .flatMap { listOf(it.headline, it.body) }
+    }
+
+    @Test
+    fun `a single event of each type is never described in the plural`() {
+        val details = mapOf(
+            "killer" to "ewanc26", "entity" to "zombie", "block" to "stone", "biome" to "plains",
+            "ore" to "iron", "price" to "2.00", "amount" to "1", "item" to "bread", "owner" to "ewanc26",
+        )
+        EventType.entries.forEach { store.record(event(it, details = details)) }
+
+        val plural = Regex("""(?<![\d.])1 (?:(?!this\b|was\b)\w+ ){0,2}(?!this\b|was\b)(\w+s|entities)\b""", RegexOption.IGNORE_CASE)
+        val wrong = storyTexts().filter { plural.containsMatchIn(it) }
+        assertEquals(emptyList(), wrong)
+    }
+
+    @Test
+    fun `two events are described in the plural`() {
+        repeat(2) { store.record(event(EventType.KILL, details = mapOf("entity" to "zombie"))) }
+
+        assertTrue("2 kills this cycle. Favourite: zombie." in storyTexts())
     }
 }
