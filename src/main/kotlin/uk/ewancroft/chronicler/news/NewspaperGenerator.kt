@@ -85,6 +85,8 @@ class NewspaperGenerator(
         return Newspaper(issueNumber, fromTime, toTime, structuredSections)
     }
 
+    private fun counted(count: Int, one: String, many: String = "${one}s") = "$count ${if (count == 1) one else many}"
+
     private fun generateHeadlines(events: List<ChronicleEvent>): List<NewspaperSection> {
         val deathEvents = events.filter { it.type == EventType.DEATH }
         val pvpEvents = events.filter { it.type == EventType.PVP_KILL }
@@ -124,11 +126,11 @@ class NewspaperGenerator(
                 s.add(Story("Quiet Days", "No major events to report.", emptyList(), null))
             }
             if (deathEvents.isNotEmpty()) {
-                s.add(Story("Casualties", "${deathEvents.size} deaths recorded this cycle.", emptyList(), EventType.DEATH))
+                s.add(Story("Casualties", "${counted(deathEvents.size, "death recorded", "deaths recorded")} this cycle.", emptyList(), EventType.DEATH))
             }
             if (pvpEvents.isNotEmpty()) {
                 val top = pvpEvents.groupBy { it.details["killer"] ?: "unknown" }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("PvP Report", "${top.key} leads with ${top.value.size} kills.", listOf(top.key), EventType.PVP_KILL))
+                if (top != null) s.add(Story("PvP Report", "${top.key} leads with ${counted(top.value.size, "kill")}.", listOf(top.key), EventType.PVP_KILL))
             }
             if (endEvents.isNotEmpty()) {
                 val players = endEvents.map { it.playerName }.distinct()
@@ -158,7 +160,7 @@ class NewspaperGenerator(
                 .take(maxStories)
                 .map { (player, deaths) ->
                     val cause = deaths.last().details["message"] ?: "died"
-                    Story("$player — ${deaths.size} deaths", "Last seen: $cause", listOf(player), EventType.DEATH)
+                    Story("$player — ${counted(deaths.size, "death")}", "Last seen: $cause", listOf(player), EventType.DEATH)
                 }
         }
 
@@ -220,11 +222,11 @@ class NewspaperGenerator(
             val topHunter = byKiller.maxByOrNull { it.value.size }
             if (topHunter != null) {
                 val fav = topHunter.value.groupBy { it.details["entity"] ?: "unknown" }.maxByOrNull { it.value.size }
-                s.add(Story("Top Hunter: ${topHunter.key}", "${topHunter.value.size} kills this cycle. Favourite: ${fav?.key ?: "various"}", listOf(topHunter.key), EventType.KILL))
+                s.add(Story("Top Hunter: ${topHunter.key}", "${counted(topHunter.value.size, "kill")} this cycle. Favourite: ${fav?.key ?: "various"}", listOf(topHunter.key), EventType.KILL))
             }
             if (pvpEvents.isNotEmpty()) {
                 val top = pvpEvents.groupBy { it.details["killer"] ?: "unknown" }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("PvP Leader: ${top.key}", "${top.value.size} player kills", listOf(top.key), EventType.PVP_KILL))
+                if (top != null) s.add(Story("PvP Leader: ${top.key}", "${counted(top.value.size, "player kill")}", listOf(top.key), EventType.PVP_KILL))
             }
             s.take(maxStories)
         }
@@ -280,7 +282,7 @@ class NewspaperGenerator(
             }
             if (placeEvents.isNotEmpty()) {
                 val top = placeEvents.groupBy { it.playerName }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("Builder: ${top.key}", "Placed ${top.value.size} blocks", listOf(top.key), EventType.BLOCK_PLACE))
+                if (top != null) s.add(Story("Builder: ${top.key}", "Placed ${counted(top.value.size, "block")}", listOf(top.key), EventType.BLOCK_PLACE))
             }
             s.take(maxStories)
         }
@@ -306,11 +308,11 @@ class NewspaperGenerator(
             val topTrader = byPlayer.maxByOrNull { it.value.size }
             if (topTrader != null) {
                 val total = topTrader.value.mapNotNull { it.details["amount"]?.toDoubleOrNull() }.sum()
-                s.add(Story("Top Trader: ${topTrader.key}", "${topTrader.value.size} transactions (total: ${String.format("%.2f", total)})", listOf(topTrader.key), EventType.TRADE))
+                s.add(Story("Top Trader: ${topTrader.key}", "${counted(topTrader.value.size, "transaction")} (total: ${String.format("%.2f", total)})", listOf(topTrader.key), EventType.TRADE))
             }
             val totals = tradeEvents.mapNotNull { it.details["amount"]?.toDoubleOrNull() }
             if (totals.isNotEmpty()) {
-                s.add(Story("Market Activity", "${tradeEvents.size} transactions totaling ${String.format("%.2f", totals.sum())}", emptyList(), EventType.TRADE))
+                s.add(Story("Market Activity", "${counted(tradeEvents.size, "transaction")} totaling ${String.format("%.2f", totals.sum())}", emptyList(), EventType.TRADE))
             }
             s.take(maxStories)
         }
@@ -327,9 +329,9 @@ class NewspaperGenerator(
         val topChatter = byPlayer.maxByOrNull { it.value.size }
 
         val stories = mutableListOf<Story>()
-        stories.add(Story("Messages Sent", "$totalMessages private messages were sent this cycle.", emptyList(), EventType.MESSAGE_SENT))
+        stories.add(Story("Messages Sent", "${counted(totalMessages, "private message was", "private messages were")} sent this cycle.", emptyList(), EventType.MESSAGE_SENT))
         if (topChatter != null) {
-            stories.add(Story("Most Social: ${topChatter.key}", "${topChatter.value.size} private messages sent.", listOf(topChatter.key), EventType.MESSAGE_SENT))
+            stories.add(Story("Most Social: ${topChatter.key}", "${counted(topChatter.value.size, "private message sent", "private messages sent")}.", listOf(topChatter.key), EventType.MESSAGE_SENT))
         }
 
         return listOf(NewspaperSection("Social", stories.take(maxStories)))
@@ -420,10 +422,10 @@ class NewspaperGenerator(
         }
         val stories = generateArticles("Market Report", summary, sales, maxStories = 3) ?: run {
             val s = mutableListOf<Story>()
-            s += Story("Trading Floor: ${sales.size} Sales", "Shops changed hands ${sales.size} times, worth ${"%.2f".format(total)} in all. " +
+            s += Story("Trading Floor: ${counted(sales.size, "Sale")}", "Shops changed hands ${counted(sales.size, "time")}, worth ${"%.2f".format(total)} in all. " +
                 byItem.take(3).joinToString(" ") { (item, v) -> "${pretty(item).replaceFirstChar { it.uppercase() }} went for about ${"%.2f".format(if (v.first == 0) 0.0 else v.second / v.first)} each (${v.first} traded)." },
                 sales.flatMap { listOfNotNull(it.playerName, it.details["owner"]) }.distinct().take(6), EventType.SHOP_SALE)
-            busiest?.let { s += Story("Busiest Shop: ${it.key}", "${it.key}'s shop made ${it.value.size} sales this cycle.", listOf(it.key), EventType.SHOP_SALE) }
+            busiest?.let { s += Story("Busiest Shop: ${it.key}", "${it.key}'s shop made ${counted(it.value.size, "sale")} this cycle.", listOf(it.key), EventType.SHOP_SALE) }
             s.take(maxStories)
         }
         return listOf(NewspaperSection("Market Report", stories))
@@ -489,14 +491,14 @@ class NewspaperGenerator(
             val s = mutableListOf<Story>()
             if (craftEvents.isNotEmpty()) {
                 val top = craftEvents.groupBy { it.playerName }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("Master Crafter: ${top.key}", "${top.value.size} items crafted", listOf(top.key), EventType.CRAFT))
+                if (top != null) s.add(Story("Master Crafter: ${top.key}", "${counted(top.value.size, "item crafted", "items crafted")}", listOf(top.key), EventType.CRAFT))
             }
             if (enchantEvents.isNotEmpty()) {
-                s.add(Story("Enchanting Report", "${enchantEvents.size} enchantments performed", enchantEvents.map { it.playerName }.distinct(), EventType.ENCHANT))
+                s.add(Story("Enchanting Report", "${counted(enchantEvents.size, "enchantment performed", "enchantments performed")}", enchantEvents.map { it.playerName }.distinct(), EventType.ENCHANT))
             }
             if (furnaceEvents.isNotEmpty()) {
                 val top = furnaceEvents.groupBy { it.playerName }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("Industrialist: ${top.key}", "${top.value.size} furnace extracts", listOf(top.key), EventType.FURNACE_EXTRACT))
+                if (top != null) s.add(Story("Industrialist: ${top.key}", "${counted(top.value.size, "furnace extract")}", listOf(top.key), EventType.FURNACE_EXTRACT))
             }
             s.take(maxStories)
         }
@@ -550,16 +552,16 @@ class NewspaperGenerator(
             val s = mutableListOf<Story>()
             if (fishEvents.isNotEmpty()) {
                 val top = fishEvents.groupBy { it.playerName }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("Angler: ${top.key}", "${top.value.size} fish caught", listOf(top.key), EventType.FISH))
+                if (top != null) s.add(Story("Angler: ${top.key}", "${counted(top.value.size, "fish caught", "fish caught")}", listOf(top.key), EventType.FISH))
             }
             if (tameEvents.isNotEmpty()) {
-                s.add(Story("Animal Tamer", "${tameEvents.size} animals tamed", tameEvents.map { it.playerName }.distinct(), EventType.TAME))
+                s.add(Story("Animal Tamer", "${counted(tameEvents.size, "animal tamed", "animals tamed")}", tameEvents.map { it.playerName }.distinct(), EventType.TAME))
             }
             if (breedEvents.isNotEmpty()) {
-                s.add(Story("Breeding Report", "${breedEvents.size} animals bred", breedEvents.map { it.playerName }.distinct(), EventType.BREED))
+                s.add(Story("Breeding Report", "${counted(breedEvents.size, "animal bred", "animals bred")}", breedEvents.map { it.playerName }.distinct(), EventType.BREED))
             }
             if (shearEvents.isNotEmpty()) {
-                s.add(Story("Wool Harvest", "${shearEvents.size} animals sheared", shearEvents.map { it.playerName }.distinct(), EventType.SHEAR))
+                s.add(Story("Wool Harvest", "${counted(shearEvents.size, "animal sheared", "animals sheared")}", shearEvents.map { it.playerName }.distinct(), EventType.SHEAR))
             }
             s.take(maxStories)
         }
@@ -599,14 +601,14 @@ class NewspaperGenerator(
         val stories = generateArticles("Travel & Transport", summary, portalEvents + teleportEvents + vehicleEvents, maxStories = 5) ?: run {
             val s = mutableListOf<Story>()
             if (portalEvents.isNotEmpty()) {
-                s.add(Story("Portal Traffic", "${portalEvents.size} portal trips", portalEvents.map { it.playerName }.distinct(), EventType.PORTAL))
+                s.add(Story("Portal Traffic", "${counted(portalEvents.size, "portal trip")}", portalEvents.map { it.playerName }.distinct(), EventType.PORTAL))
             }
             if (teleportEvents.isNotEmpty()) {
                 val top = teleportEvents.groupBy { it.playerName }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("Frequent Teleporter: ${top.key}", "${top.value.size} teleports", listOf(top.key), EventType.TELEPORT))
+                if (top != null) s.add(Story("Frequent Teleporter: ${top.key}", "${counted(top.value.size, "teleport")}", listOf(top.key), EventType.TELEPORT))
             }
             if (vehicleEvents.isNotEmpty()) {
-                s.add(Story("Transport Report", "${vehicleEvents.size} vehicle rides", vehicleEvents.map { it.playerName }.distinct(), EventType.VEHICLE_RIDE))
+                s.add(Story("Transport Report", "${counted(vehicleEvents.size, "vehicle ride")}", vehicleEvents.map { it.playerName }.distinct(), EventType.VEHICLE_RIDE))
             }
             s.take(maxStories)
         }
@@ -656,13 +658,13 @@ class NewspaperGenerator(
             val s = mutableListOf<Story>()
             if (explosionEvents.isNotEmpty()) {
                 val totalBlocks = explosionEvents.mapNotNull { it.details["blocks"]?.toIntOrNull() }.sum()
-                s.add(Story("Explosions", "${explosionEvents.size} explosions destroyed $totalBlocks blocks", emptyList(), EventType.EXPLOSION))
+                s.add(Story("Explosions", "${counted(explosionEvents.size, "explosion")} destroyed ${counted(totalBlocks, "block")}", emptyList(), EventType.EXPLOSION))
             }
             if (lightningEvents.isNotEmpty()) {
-                s.add(Story("Storm Activity", "${lightningEvents.size} lightning strikes recorded", emptyList(), EventType.LIGHTNING))
+                s.add(Story("Storm Activity", "${counted(lightningEvents.size, "lightning strike recorded", "lightning strikes recorded")}", emptyList(), EventType.LIGHTNING))
             }
             if (raidEvents.isNotEmpty()) {
-                s.add(Story("Raid Alert", "${raidEvents.size} raids triggered by ${raidEvents.map { it.playerName }.distinct().joinToString(", ")}", raidEvents.map { it.playerName }.distinct(), EventType.RAID))
+                s.add(Story("Raid Alert", "${counted(raidEvents.size, "raid triggered", "raids triggered")} by ${raidEvents.map { it.playerName }.distinct().joinToString(", ")}", raidEvents.map { it.playerName }.distinct(), EventType.RAID))
             }
             s.take(maxStories)
         }
@@ -740,19 +742,19 @@ class NewspaperGenerator(
             val s = mutableListOf<Story>()
             if (chatEvents.isNotEmpty()) {
                 val top = chatEvents.groupBy { it.playerName }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("Chattiest: ${top.key}", "${top.value.size} messages sent", listOf(top.key), EventType.CHAT))
+                if (top != null) s.add(Story("Chattiest: ${top.key}", "${counted(top.value.size, "message sent", "messages sent")}", listOf(top.key), EventType.CHAT))
             }
             if (sleepEvents.isNotEmpty()) {
-                s.add(Story("Restful Nights", "${sleepEvents.size} bed entries recorded", sleepEvents.map { it.playerName }.distinct(), EventType.SLEEP))
+                s.add(Story("Restful Nights", "${counted(sleepEvents.size, "bed entry recorded", "bed entries recorded")}", sleepEvents.map { it.playerName }.distinct(), EventType.SLEEP))
             }
             if (consumeEvents.isNotEmpty()) {
-                s.add(Story("Dining Report", "${consumeEvents.size} items consumed", consumeEvents.map { it.playerName }.distinct(), EventType.ITEM_CONSUME))
+                s.add(Story("Dining Report", "${counted(consumeEvents.size, "item consumed", "items consumed")}", consumeEvents.map { it.playerName }.distinct(), EventType.ITEM_CONSUME))
             }
             if (breakEvents.isNotEmpty()) {
-                s.add(Story("Tool Casualties", "${breakEvents.size} tools broken", breakEvents.map { it.playerName }.distinct(), EventType.ITEM_BREAK))
+                s.add(Story("Tool Casualties", "${counted(breakEvents.size, "tool broken", "tools broken")}", breakEvents.map { it.playerName }.distinct(), EventType.ITEM_BREAK))
             }
             if (signEvents.isNotEmpty()) {
-                s.add(Story("Sign Posts", "${signEvents.size} signs written", signEvents.map { it.playerName }.distinct(), EventType.SIGN_EDIT))
+                s.add(Story("Sign Posts", "${counted(signEvents.size, "sign written", "signs written")}", signEvents.map { it.playerName }.distinct(), EventType.SIGN_EDIT))
             }
             s.take(maxStories)
         }
@@ -846,19 +848,19 @@ class NewspaperGenerator(
             val s = mutableListOf<Story>()
             if (projectileEvents.isNotEmpty()) {
                 val top = projectileEvents.groupBy { it.playerName }.maxByOrNull { it.value.size }
-                if (top != null) s.add(Story("Marksman: ${top.key}", "${top.value.size} projectiles launched", listOf(top.key), EventType.PROJECTILE_LAUNCH))
+                if (top != null) s.add(Story("Marksman: ${top.key}", "${counted(top.value.size, "projectile launched", "projectiles launched")}", listOf(top.key), EventType.PROJECTILE_LAUNCH))
             }
             if (fireworkEvents.isNotEmpty()) {
-                s.add(Story("Fireworks Display", "${fireworkEvents.size} fireworks launched", fireworkEvents.map { it.playerName }.distinct(), EventType.FIREWORK))
+                s.add(Story("Fireworks Display", "${counted(fireworkEvents.size, "firework launched", "fireworks launched")}", fireworkEvents.map { it.playerName }.distinct(), EventType.FIREWORK))
             }
             if (glideEvents.isNotEmpty()) {
-                s.add(Story("Elytra Flights", "${glideEvents.size} glide toggles", glideEvents.map { it.playerName }.distinct(), EventType.GLIDE_TOGGLE))
+                s.add(Story("Elytra Flights", "${counted(glideEvents.size, "glide toggle")}", glideEvents.map { it.playerName }.distinct(), EventType.GLIDE_TOGGLE))
             }
             if (transformEvents.isNotEmpty()) {
-                s.add(Story("Entity Transforms", "${transformEvents.size} entities transformed", emptyList(), EventType.ENTITY_TRANSFORM))
+                s.add(Story("Entity Transforms", "${counted(transformEvents.size, "entity transformed", "entities transformed")}", emptyList(), EventType.ENTITY_TRANSFORM))
             }
             if (bucketEvents.isNotEmpty()) {
-                s.add(Story("Bucket Activity", "${bucketEvents.size} bucket operations", bucketEvents.map { it.playerName }.distinct(), EventType.BUCKET))
+                s.add(Story("Bucket Activity", "${counted(bucketEvents.size, "bucket operation")}", bucketEvents.map { it.playerName }.distinct(), EventType.BUCKET))
             }
             s.take(maxStories)
         }
@@ -873,13 +875,13 @@ class NewspaperGenerator(
         // Only count events with a real player attached as "active players".
         val allPlayers = events.filter { it.playerUuid.isNotBlank() }.map { it.playerName }.distinct()
         stats.add(Story("Active Players", "${allPlayers.size} unique player(s) this cycle", allPlayers, null))
-        stats.add(Story("Total Events", "${events.size} events recorded", emptyList(), null))
+        stats.add(Story("Total Events", "${counted(events.size, "event recorded", "events recorded")}", emptyList(), null))
         val joinCount = events.count { it.type == EventType.PLAYER_JOIN }
-        if (joinCount > 0) stats.add(Story("Logins", "$joinCount total logins", emptyList(), null))
+        if (joinCount > 0) stats.add(Story("Logins", "${counted(joinCount, "total login")}", emptyList(), null))
         EventType.entries.forEach { type ->
             val count = events.count { it.type == type }
             if (count > 0) {
-                stats.add(Story(type.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }, "$count events", emptyList(), type))
+                stats.add(Story(type.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }, "${counted(count, "event")}", emptyList(), type))
             }
         }
         return NewspaperSection("Statistics", stats)
