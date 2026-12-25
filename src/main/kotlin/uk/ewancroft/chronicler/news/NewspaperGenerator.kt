@@ -202,7 +202,7 @@ class NewspaperGenerator(
                 appendLine("Mob kills (${killEvents.size} total):")
                 killEvents.groupBy { it.playerName }.entries.sortedByDescending { it.value.size }.take(3).forEach { (player, kills) ->
                     val fav = kills.groupBy { it.details["entity"] ?: "unknown" }.maxByOrNull { it.value.size }
-                    appendLine("- $player: ${kills.size} kills (favorite prey: ${fav?.key ?: "various"})")
+                    appendLine("- $player: ${kills.size} kills (favourite prey: ${fav?.key ?: "various"})")
                 }
                 appendLine()
             }
@@ -220,7 +220,7 @@ class NewspaperGenerator(
             val topHunter = byKiller.maxByOrNull { it.value.size }
             if (topHunter != null) {
                 val fav = topHunter.value.groupBy { it.details["entity"] ?: "unknown" }.maxByOrNull { it.value.size }
-                s.add(Story("Top Hunter: ${topHunter.key}", "${topHunter.value.size} kills this cycle. Favorite: ${fav?.key ?: "various"}", listOf(topHunter.key), EventType.KILL))
+                s.add(Story("Top Hunter: ${topHunter.key}", "${topHunter.value.size} kills this cycle. Favourite: ${fav?.key ?: "various"}", listOf(topHunter.key), EventType.KILL))
             }
             if (pvpEvents.isNotEmpty()) {
                 val top = pvpEvents.groupBy { it.details["killer"] ?: "unknown" }.maxByOrNull { it.value.size }
@@ -252,7 +252,7 @@ class NewspaperGenerator(
                 appendLine("Building activity (${placeEvents.size} blocks placed, ${breakEvents.size} broken):")
                 placeEvents.groupBy { it.playerName }.entries.sortedByDescending { it.value.size }.take(3).forEach { (player, places) ->
                     val fav = places.groupBy { it.details["block"] ?: "unknown" }.maxByOrNull { it.value.size }
-                    appendLine("- $player placed ${places.size} blocks (favorite: ${fav?.key ?: "various"})")
+                    appendLine("- $player placed ${places.size} blocks (favourite: ${fav?.key ?: "various"})")
                 }
             }
             if (oreEvents.isNotEmpty()) {
