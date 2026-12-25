@@ -312,7 +312,7 @@ class NewspaperGenerator(
             }
             val totals = tradeEvents.mapNotNull { it.details["amount"]?.toDoubleOrNull() }
             if (totals.isNotEmpty()) {
-                s.add(Story("Market Activity", "${counted(tradeEvents.size, "transaction")} totaling ${String.format("%.2f", totals.sum())}", emptyList(), EventType.TRADE))
+                s.add(Story("Market Activity", "${counted(tradeEvents.size, "transaction")} totalling ${String.format("%.2f", totals.sum())}", emptyList(), EventType.TRADE))
             }
             s.take(maxStories)
         }
