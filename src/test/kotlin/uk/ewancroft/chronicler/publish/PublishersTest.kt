@@ -180,4 +180,43 @@ class PublishersTest {
             .publish(printed)
         assertTrue(records.isEmpty())
     }
+
+    @Test
+    fun `long published text is never cut through an emoji`() {
+        val family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"
+        val strings = mutableListOf<String>()
+        fun collect(element: kotlinx.serialization.json.JsonElement) {
+            when (element) {
+                is JsonObject -> element.values.forEach(::collect)
+                is kotlinx.serialization.json.JsonArray -> element.forEach(::collect)
+                is kotlinx.serialization.json.JsonPrimitive -> strings += element.content
+            }
+        }
+        // The leading letters move each cap onto a different part of the emoji.
+        listOf("", "a", "ab", "abc").forEach { lead ->
+            val long = lead + family.repeat(600)
+            val story = Story(long, long, listOf("Alex"), null)
+            val sections = listOf(NewspaperSection(long, listOf(story)), NewspaperSection(long, listOf(story)))
+            val printed = PrintedIssue(issue.copy(sections = sections), printed.pages)
+            records.clear()
+            dir.resolve("standard-site.json").toFile().delete()
+            publisher().publish(printed)
+            records.forEach { record ->
+                val body = record["record"]!!.jsonObject
+                if (body["\$type"]!!.jsonPrimitive.content != "site.standard.publication") {
+                    collect(JsonObject(body - "textContent" - "title"))
+                }
+            }
+            val discord = DiscordPublisher(DiscordConfig(enabled = true, webhookUrl = "$base/webhook"),
+                newspaper.copy(title = long, titlePageText = long), Logger.getAnonymousLogger(), { null })
+            collect(discord.payload(printed, hasImage = false))
+        }
+
+        val broken = strings.filter { text ->
+            val cut = text.indexOf('\uD83D')
+            // Every emoji sequence present must be whole.
+            cut >= 0 && text.substring(cut).replace(family, "").any { it == '\u200D' || it.isSurrogate() }
+        }
+        assertEquals(emptyList(), broken.map { it.takeLast(12) })
+    }
 }

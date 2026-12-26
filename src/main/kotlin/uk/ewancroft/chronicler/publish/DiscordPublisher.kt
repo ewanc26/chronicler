@@ -1,5 +1,6 @@
 package uk.ewancroft.chronicler.publish
 
+import uk.ewancroft.chronicler.util.cut
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
@@ -86,7 +87,7 @@ class DiscordPublisher(
         val lead = issue.sections.firstOrNull { it.stories.isNotEmpty() }?.stories?.first()
         val url = baseUrl()?.let { "$it/issue/${issue.issueNumber}" }
         return buildJsonObject {
-            put("username", newspaper.title.take(80))
+            put("username", newspaper.title.cut(80))
             if (config.mention.isNotBlank()) put("content", config.mention)
             putJsonObject("allowed_mentions") {
                 // Only the configured mention may ping; story text never can.
@@ -95,22 +96,22 @@ class DiscordPublisher(
             }
             putJsonArray("embeds") {
                 addJsonObject {
-                    put("title", "${newspaper.title}, No. ${issue.issueNumber}".take(256))
+                    put("title", "${newspaper.title}, No. ${issue.issueNumber}".cut(256))
                     url?.let { put("url", it) }
                     put("color", newspaper.accentColor)
                     put("timestamp", Instant.ofEpochMilli(issue.toTime).toString())
-                    lead?.let { put("description", "**${it.headline}**\n${it.body}".take(1500)) }
+                    lead?.let { put("description", "**${it.headline}**\n${it.body}".cut(1500)) }
                     putJsonArray("fields") {
                         issue.sections.filter { it.stories.isNotEmpty() }.drop(1).take(6).forEach { section ->
                             addJsonObject {
-                                put("name", section.title.take(256))
-                                put("value", section.stories.take(3).joinToString("\n") { "• ${it.headline}" }.take(1024))
+                                put("name", section.title.cut(256))
+                                put("value", section.stories.take(3).joinToString("\n") { "• ${it.headline}" }.cut(1024))
                                 put("inline", true)
                             }
                         }
                     }
                     if (hasImage) putJsonObject("image") { put("url", "attachment://front-page.png") }
-                    putJsonObject("footer") { put("text", newspaper.titlePageText.take(2048)) }
+                    putJsonObject("footer") { put("text", newspaper.titlePageText.cut(2048)) }
                 }
             }
         }

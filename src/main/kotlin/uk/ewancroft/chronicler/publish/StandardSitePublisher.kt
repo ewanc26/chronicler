@@ -1,5 +1,6 @@
 package uk.ewancroft.chronicler.publish
 
+import uk.ewancroft.chronicler.util.cut
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -144,7 +145,7 @@ class StandardSitePublisher(
             put("title", "${newspaper.title}, No. ${issue.issueNumber}")
             put("path", "/issue/${issue.issueNumber}")
             put("publishedAt", Instant.ofEpochMilli(issue.toTime).toString())
-            lead?.let { put("description", "${it.headline}. ${it.body}".take(300)) }
+            lead?.let { put("description", "${it.headline}. ${it.body}".cut(300)) }
             put("textContent", textContent(issue))
             putJsonArray("tags") {
                 add("minecraft"); add("newspaper")
@@ -160,7 +161,7 @@ class StandardSitePublisher(
         val url = "$base/issue/${issue.issueNumber}"
         val record = buildJsonObject {
             put("\$type", "app.bsky.feed.post")
-            put("text", "${newspaper.title}, No. ${issue.issueNumber}" + (lead?.let { ": ${it.headline}" } ?: "").take(250))
+            put("text", "${newspaper.title}, No. ${issue.issueNumber}" + (lead?.let { ": ${it.headline}" } ?: "").cut(250))
             put("createdAt", Instant.now().toString())
             putJsonArray("langs") { add(newspaper.javaLocale.language.ifBlank { "en" }) }
             putJsonObject("embed") {
@@ -168,7 +169,7 @@ class StandardSitePublisher(
                 putJsonObject("external") {
                     put("uri", url)
                     put("title", "${newspaper.title}, No. ${issue.issueNumber}")
-                    put("description", lead?.let { "${it.headline}. ${it.body}".take(280) } ?: newspaper.titlePageText)
+                    put("description", lead?.let { "${it.headline}. ${it.body}".cut(280) } ?: newspaper.titlePageText)
                     thumb?.let { put("thumb", it) }
                 }
             }
