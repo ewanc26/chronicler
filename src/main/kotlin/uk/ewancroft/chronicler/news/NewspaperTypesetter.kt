@@ -8,6 +8,7 @@ import java.awt.FontMetrics
 import java.awt.Graphics2D
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
+import java.text.BreakIterator
 import java.util.Date
 
 /**
@@ -24,6 +25,13 @@ class NewspaperTypesetter(
         const val PAGE_WIDTH = 1024
         const val PAGE_HEIGHT = 1536
         const val MAX_PAGES = 8
+
+        /** The drop cap, if the text opens with a letter, and the text that follows it. */
+        internal fun splitDropCap(clean: String): Pair<String?, String> {
+            val first = BreakIterator.getCharacterInstance().apply { setText(clean) }.next()
+            val cap = if (clean.first().isLetter()) clean.substring(0, first) else null
+            return cap to clean.substring(cap?.length ?: 0)
+        }
 
         private const val MARGIN = 40
         private const val COLUMNS = 3
@@ -328,9 +336,8 @@ class NewspaperTypesetter(
         val capLines = 3
         val capFont = fonts.bold.deriveFont(BODY_LEADING * capLines * 1.12f)
         val capMetrics = scratch.getFontMetrics(capFont)
-        val cap = if (dropCap && clean.first().isLetter()) clean.substring(0, 1) else null
+        val (cap, rest) = if (dropCap) splitDropCap(clean) else null to clean
         val capWidth = cap?.let { capMetrics.stringWidth(it) + 8 } ?: 0
-        val rest = if (cap != null) clean.substring(1) else clean
 
         val lines = mutableListOf<Pair<List<String>, Int>>() // words, indent
         val words = rest.split(' ').toMutableList()

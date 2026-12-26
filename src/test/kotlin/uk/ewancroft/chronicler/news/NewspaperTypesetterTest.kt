@@ -60,4 +60,11 @@ class NewspaperTypesetterTest {
         val pages = NewspaperTypesetter(config).typeset(Newspaper(9, 0, 0, listOf(NewspaperSection("Headlines", long))))
         assertEquals(NewspaperTypesetter.MAX_PAGES, pages.size)
     }
+
+    @Test
+    fun `a drop cap keeps a separately stored accent`() {
+        assertEquals("e\u0301" to "toile", NewspaperTypesetter.splitDropCap("e\u0301toile"))
+        assertEquals("A" to " day", NewspaperTypesetter.splitDropCap("A day"))
+        assertEquals(null to "1 day", NewspaperTypesetter.splitDropCap("1 day"))
+    }
 }
