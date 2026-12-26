@@ -9,6 +9,7 @@ import org.bukkit.plugin.Plugin
 import uk.ewancroft.chronicler.news.ChronicleEvent
 import uk.ewancroft.chronicler.news.EventStore
 import uk.ewancroft.chronicler.news.EventType
+import uk.ewancroft.chronicler.util.cut
 import java.util.logging.Logger
 
 data class IntegrationConfig(
@@ -63,7 +64,7 @@ class NewsHooks(private val plugin: Plugin, private val store: EventStore, priva
                 val service = vote.javaClass.getMethod("getServiceName").invoke(vote) as? String ?: "a server list"
                 if (!username.matches(Regex("[A-Za-z0-9_.]{1,20}"))) return@EventExecutor
                 val player = Bukkit.getOfflinePlayerIfCached(username)
-                record(EventType.VOTE, username, player?.uniqueId?.toString() ?: "", "server", mapOf("service" to service.take(60)))
+                record(EventType.VOTE, username, player?.uniqueId?.toString() ?: "", "server", mapOf("service" to service.cut(60)))
             }
             plugin.server.pluginManager.registerEvent(eventClass, object : Listener {}, EventPriority.MONITOR, executor, plugin, true)
             logger.info("Hooked into Votifier.")

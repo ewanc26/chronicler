@@ -21,6 +21,7 @@ import uk.ewancroft.chronicler.news.EventStore
 import uk.ewancroft.chronicler.news.EventType
 import uk.ewancroft.chronicler.util.plain
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import uk.ewancroft.chronicler.util.cut
 
 class PlayerActionTracker(
     private val store: EventStore,
@@ -55,7 +56,7 @@ class PlayerActionTracker(
                 playerName = player.name,
                 playerUuid = player.uniqueId.toString(),
                 world = player.world.name,
-                details = mapOf("reason" to reason.take(100)),
+                details = mapOf("reason" to reason.cut(100)),
             )
         )
     }
@@ -83,7 +84,7 @@ class PlayerActionTracker(
     fun onSignChange(event: SignChangeEvent) {
         if (!tracking.misc) return
         val player = event.player
-        val lines = event.lines().map { it.plain().trim() }.filter { it.isNotEmpty() }.joinToString(" | ") { it.take(40) }.take(200)
+        val lines = event.lines().map { it.plain().trim() }.filter { it.isNotEmpty() }.joinToString(" | ") { it.cut(40) }.cut(200)
         if (lines.isEmpty()) return
         store.record(
             ChronicleEvent(
