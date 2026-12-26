@@ -1,5 +1,6 @@
 package uk.ewancroft.chronicler.news
 
+import kotlin.test.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import uk.ewancroft.chronicler.config.NewspaperConfig
@@ -88,5 +89,20 @@ class WebRendererTest {
         assertFalse("site.standard.document" in get("/archive"), "archive index must never claim to be an issue's document")
         assertFalse("site.standard.document" in get("/search"), "search page must never claim to be an issue's document")
         renderer.stop()
+    }
+
+    @Test
+    fun `rss guid is not cut through an emoji or accented letter`() {
+        val renderer = WebRenderer(
+            WebConfig(enabled = true, port = 0, writeFiles = true),
+            NewspaperConfig(title = "Test Chronicle", author = "Tester", storiesPerSection = 5, showStatistics = false),
+            tempDir,
+        )
+        val stories = listOf("\uD83D\uDE00", "e\u0301").map {
+            Story(headline = "a".repeat(39) + it, body = "Body", players = emptyList(), eventType = EventType.CHAT)
+        }
+        renderer.renderAndServe(Newspaper(1, 0L, 1L, listOf(NewspaperSection("News", stories))))
+        val guids = Regex("<guid[^>]*>(.*)</guid>").findAll(tempDir.resolve("rss.xml").readText()).map { it.groupValues[1] }.toList()
+        assertEquals(List(2) { "chronicler-1-" + "a".repeat(39) }, guids)
     }
 }
