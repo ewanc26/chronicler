@@ -15,8 +15,8 @@ import uk.ewancroft.chronicler.config.TrackingConfig
 import uk.ewancroft.chronicler.news.ChronicleEvent
 import uk.ewancroft.chronicler.news.EventStore
 import uk.ewancroft.chronicler.news.EventType
-import uk.ewancroft.chronicler.util.plain
 import uk.ewancroft.chronicler.util.cut
+import uk.ewancroft.chronicler.util.plain
 
 class ActivityTracker(
     private val store: EventStore,

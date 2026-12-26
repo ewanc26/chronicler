@@ -1,5 +1,7 @@
 package uk.ewancroft.chronicler.news
 
+import uk.ewancroft.chronicler.util.cut
+
 /**
  * Pixel advances of the vanilla default font, measured from the 26.1 client's
  * bitmap glyphs (advance = glyph width + 1px spacing). Used to lay text out the
@@ -56,10 +58,13 @@ object MinecraftFont {
                     lineWidth = 0
                 }
                 while (width(word, bold) > maxWidth) {
-                    var cut = word.length
-                    while (cut > 1 && width(word.substring(0, cut), bold) > maxWidth) cut--
-                    lines.add(word.substring(0, cut))
-                    word = word.substring(cut)
+                    var head = word
+                    while (width(head, bold) > maxWidth) {
+                        // Empty when a single grapheme is left, which stays whole.
+                        head = head.cut(head.length - 1).ifEmpty { break }
+                    }
+                    lines.add(head)
+                    word = word.substring(head.length)
                 }
                 line.append(word)
                 lineWidth = width(word, bold)

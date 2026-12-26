@@ -1,6 +1,5 @@
 package uk.ewancroft.chronicler.publish
 
-import uk.ewancroft.chronicler.util.cut
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -13,6 +12,7 @@ import kotlinx.serialization.json.putJsonObject
 import uk.ewancroft.chronicler.config.NewspaperConfig
 import uk.ewancroft.chronicler.news.Newspaper
 import uk.ewancroft.chronicler.news.PrintedIssue
+import uk.ewancroft.chronicler.util.cut
 import uk.ewancroft.chronicler.util.quarantineCorrupt
 import uk.ewancroft.chronicler.util.writeAtomically
 import java.awt.image.BufferedImage
