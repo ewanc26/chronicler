@@ -7,6 +7,11 @@ import org.bukkit.entity.Player
 import uk.ewancroft.chronicler.integration.BedrockContributions
 import uk.ewancroft.chronicler.integration.ClientKind
 import uk.ewancroft.chronicler.integration.ClientSupport
+import uk.ewancroft.chronicler.util.cut
+
+/** One waiting submission as listed to the editor in chat. */
+internal fun submissionLine(id: String, kind: String, author: String, headline: String, body: String) =
+    " [$id] $kind from $author: \"$headline\" — ${body.cut(80)}"
 
 /**
  * /chronicler write, poll and submissions. Modern clients get dialogs, Bedrock
@@ -90,7 +95,7 @@ class ContributionCommands(
         if (pending.isEmpty()) return say(sender, "Nothing is waiting for the editor.")
         sender.sendMessage(Component.text("${pending.size} submission(s) waiting:", NamedTextColor.GOLD))
         pending.forEach { s ->
-            sender.sendMessage(Component.text(" [${s.id}] ${s.kind.label} from ${s.authorName}: \"${s.headline}\" — ${s.body.take(80)}", NamedTextColor.GRAY))
+            sender.sendMessage(Component.text(submissionLine(s.id, s.kind.label, s.authorName, s.headline, s.body), NamedTextColor.GRAY))
         }
         say(sender, "Use /chronicler submissions approve|reject <id>")
     }
