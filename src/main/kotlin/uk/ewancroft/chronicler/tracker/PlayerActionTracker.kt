@@ -19,9 +19,9 @@ import uk.ewancroft.chronicler.config.TrackingConfig
 import uk.ewancroft.chronicler.news.ChronicleEvent
 import uk.ewancroft.chronicler.news.EventStore
 import uk.ewancroft.chronicler.news.EventType
+import uk.ewancroft.chronicler.util.cut
 import uk.ewancroft.chronicler.util.plain
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
-import uk.ewancroft.chronicler.util.cut
 
 class PlayerActionTracker(
     private val store: EventStore,
