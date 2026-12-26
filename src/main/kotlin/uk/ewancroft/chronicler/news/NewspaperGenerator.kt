@@ -4,6 +4,7 @@ import uk.ewancroft.chronicler.config.NewspaperConfig
 import uk.ewancroft.chronicler.config.PrivacyConfig
 import uk.ewancroft.chronicler.llm.ArticleResult
 import uk.ewancroft.chronicler.llm.LlmProvider
+import uk.ewancroft.chronicler.util.cut
 import java.util.logging.Logger
 
 class NewspaperGenerator(
@@ -97,7 +98,7 @@ class NewspaperGenerator(
             if (deathEvents.isNotEmpty()) {
                 appendLine("Deaths (${deathEvents.size} total):")
                 deathEvents.groupBy { it.details["message"] ?: "died" }.entries.take(5).forEach { (msg, evs) ->
-                    appendLine("- ${evs.size}x: ${msg.take(100)} (${evs.map { it.playerName }.distinct().joinToString(", ")})")
+                    appendLine("- ${evs.size}x: ${msg.cut(100)} (${evs.map { it.playerName }.distinct().joinToString(", ")})")
                 }
                 appendLine()
             }
@@ -183,7 +184,7 @@ class NewspaperGenerator(
                 val displayName = event.details["displayName"] ?: event.details["advancement"] ?: "unknown"
                 val count = advEvents.count { it.details["advancement"] == event.details["advancement"] }
                 Story(
-                    if (displayName.length > 40) displayName.take(37) + "..." else displayName,
+                    if (displayName.length > 40) displayName.cut(37) + "..." else displayName,
                     "Achieved by $count player(s). First: ${event.playerName}",
                     listOf(event.playerName),
                     EventType.ADVANCEMENT,
@@ -715,7 +716,7 @@ class NewspaperGenerator(
             if (signEvents.isNotEmpty()) {
                 appendLine("Signs edited: ${signEvents.size}")
                 signEvents.take(3).forEach { ev ->
-                    appendLine("- ${ev.playerName}: \"${ev.details["text"]?.take(50)}\"")
+                    appendLine("- ${ev.playerName}: \"${ev.details["text"]?.cut(50)}\"")
                 }
                 appendLine()
             }
@@ -928,7 +929,7 @@ class NewspaperGenerator(
     }
 
     private fun structureStory(story: Story): Story {
-        val headline = story.headline.trim().replace(Regex("[\\r\\n]+"), " ").take(60).ifBlank { "News Brief" }
+        val headline = story.headline.trim().replace(Regex("[\\r\\n]+"), " ").cut(60).ifBlank { "News Brief" }
         val body = story.body.trim().replace(Regex("\\s+"), " ").ifBlank { "No further details were available at press time." }
         val completeBody = if (body.last() in ".!?") body else "$body."
         // Reader contributions keep their own credit ("A letter from ...").

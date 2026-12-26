@@ -3,6 +3,7 @@ package uk.ewancroft.chronicler.log
 import uk.ewancroft.chronicler.config.TrackingConfig
 import uk.ewancroft.chronicler.news.ChronicleEvent
 import uk.ewancroft.chronicler.news.EventType
+import uk.ewancroft.chronicler.util.cut
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
@@ -239,7 +240,7 @@ class LogParser(
                     playerName = m.groupValues[1],
                     playerUuid = "",
                     world = "server",
-                    details = if (storeChatText) mapOf("message" to m.groupValues[2].take(200)) else emptyMap(),
+                    details = if (storeChatText) mapOf("message" to m.groupValues[2].cut(200)) else emptyMap(),
                 ))
             }
         }

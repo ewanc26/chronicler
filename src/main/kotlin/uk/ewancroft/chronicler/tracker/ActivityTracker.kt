@@ -16,6 +16,7 @@ import uk.ewancroft.chronicler.news.ChronicleEvent
 import uk.ewancroft.chronicler.news.EventStore
 import uk.ewancroft.chronicler.news.EventType
 import uk.ewancroft.chronicler.util.plain
+import uk.ewancroft.chronicler.util.cut
 
 class ActivityTracker(
     private val store: EventStore,
@@ -35,7 +36,7 @@ class ActivityTracker(
                 playerName = player.name,
                 playerUuid = player.uniqueId.toString(),
                 world = player.world.name,
-                details = if (storeChatText) mapOf("message" to event.message().plain().take(200)) else emptyMap(),
+                details = if (storeChatText) mapOf("message" to event.message().plain().cut(200)) else emptyMap(),
             )
         )
     }

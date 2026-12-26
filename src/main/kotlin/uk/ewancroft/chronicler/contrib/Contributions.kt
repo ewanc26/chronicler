@@ -8,6 +8,7 @@ import uk.ewancroft.chronicler.news.PollResult
 import uk.ewancroft.chronicler.news.Story
 import uk.ewancroft.chronicler.util.quarantineCorrupt
 import uk.ewancroft.chronicler.util.writeAtomically
+import uk.ewancroft.chronicler.util.cut
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
@@ -182,7 +183,7 @@ class Contributions(
             q.isEmpty() -> return "Ask a question."
             opts.size !in 2..6 -> return "Give between 2 and 6 options."
         }
-        data = data.copy(poll = Poll(UUID.randomUUID().toString().substring(0, 8), q.take(120), opts.map { it.take(40) }, createdAt = now))
+        data = data.copy(poll = Poll(UUID.randomUUID().toString().substring(0, 8), q.cut(120), opts.map { it.cut(40) }, createdAt = now))
         save()
         return null
     }

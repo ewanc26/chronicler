@@ -17,6 +17,7 @@ import uk.ewancroft.chronicler.news.NewspaperGenerator
 import uk.ewancroft.chronicler.news.WebRenderer
 import uk.ewancroft.chronicler.tracker.SubscribeStore
 import uk.ewancroft.chronicler.util.writeAtomically
+import uk.ewancroft.chronicler.util.cut
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Calendar
@@ -163,7 +164,7 @@ class PublicationTask(
         val story = section.stories.getOrNull(storyIndex) ?: return false
         val stories = section.stories.toMutableList()
         stories[storyIndex] = story.copy(
-            headline = headline?.trim()?.take(60)?.ifBlank { story.headline } ?: story.headline,
+            headline = headline?.trim()?.cut(60)?.ifBlank { story.headline } ?: story.headline,
             body = body?.trim()?.ifBlank { story.body } ?: story.body,
         )
         val sections = draft.sections.toMutableList()
