@@ -16,7 +16,11 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
+import uk.ewancroft.chronicler.util.cut
 import java.time.Duration
+
+/** The editor's button for printing a submission. */
+internal fun printLabel(headline: String) = "Print \"${headline.cut(18)}\""
 
 /** Dialog screens for writing to the paper, voting in the poll, and moderating submissions. */
 class ContributionScreens(
@@ -125,7 +129,7 @@ class ContributionScreens(
         }
         val buttons = pending.flatMap { s ->
             listOf(
-                action("Print \"${s.headline.take(18)}\"") { p, _ -> moderate(p, s.id, true) },
+                action(printLabel(s.headline)) { p, _ -> moderate(p, s.id, true) },
                 action("Reject") { p, _ -> moderate(p, s.id, false) },
             )
         }
