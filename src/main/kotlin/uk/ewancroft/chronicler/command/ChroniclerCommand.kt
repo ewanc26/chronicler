@@ -11,6 +11,11 @@ import uk.ewancroft.chronicler.config.Messages
 import uk.ewancroft.chronicler.news.BookRenderer
 import uk.ewancroft.chronicler.news.EventType
 import uk.ewancroft.chronicler.tracker.SubscribeStore
+import uk.ewancroft.chronicler.util.cut
+
+/** An event's details on one line, as `/chronicler test events` lists them. */
+internal fun eventSummary(details: Map<String, String>) =
+    details.entries.joinToString(", ") { (k, v) -> "$k=${v.cut(60)}" }.cut(200)
 
 class ChroniclerCommand(
     private val plugin: Chronicler,
@@ -140,7 +145,7 @@ class ChroniclerCommand(
                 events.forEach { event ->
                     sender.sendMessage(mm.deserialize(" <gray>${event.type.name} — <white>${event.playerName}</white> (${event.world})</gray>"))
                     if (event.details.isNotEmpty()) {
-                        val summary = event.details.entries.joinToString(", ") { (k, v) -> "$k=${v.take(60)}" }.take(200)
+                        val summary = eventSummary(event.details)
                         sender.sendMessage(net.kyori.adventure.text.Component.text("   $summary", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY))
                     }
                 }
