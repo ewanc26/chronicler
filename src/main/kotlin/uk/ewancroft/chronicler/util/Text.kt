@@ -3,6 +3,7 @@ package uk.ewancroft.chronicler.util
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import net.kyori.adventure.translation.GlobalTranslator
+import java.text.BreakIterator
 import java.util.Locale
 
 /**
@@ -19,4 +20,12 @@ fun Component.plain(locale: Locale = Locale.US): String {
         this
     }
     return PlainTextComponentSerializer.plainText().serialize(rendered)
+}
+
+/** At most [max] UTF-16 units, backing off so an emoji or accented letter is never split. */
+fun String.cut(max: Int): String {
+    if (length <= max) return this
+    val graphemes = BreakIterator.getCharacterInstance()
+    graphemes.setText(this)
+    return substring(0, graphemes.preceding(max + 1))
 }
