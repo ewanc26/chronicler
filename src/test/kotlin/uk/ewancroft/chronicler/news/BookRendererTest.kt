@@ -171,4 +171,9 @@ class BookRendererTest {
         assertTrue(lines.all { MinecraftFont.width(it) <= BookRenderer.PAGE_WIDTH })
         assertEquals("x".repeat(60), lines.joinToString(""))
     }
+
+    @Test
+    fun `book title is not cut through an emoji`() {
+        assertEquals("a".repeat(31), BookRenderer.bookTitle("a".repeat(31) + "\uD83D\uDE00", 1))
+    }
 }

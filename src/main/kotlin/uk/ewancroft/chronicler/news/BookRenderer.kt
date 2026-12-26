@@ -13,6 +13,7 @@ import org.bukkit.persistence.PersistentDataType
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.BookMeta
 import uk.ewancroft.chronicler.config.NewspaperConfig
+import uk.ewancroft.chronicler.util.cut
 import java.util.Date
 
 /**
@@ -50,6 +51,9 @@ class BookRenderer(
             return if (title.startsWith(prefix)) title.removePrefix(prefix).toIntOrNull() else null
         }
 
+        /** Minecraft allows a book title of at most 32 characters. */
+        internal fun bookTitle(paperTitle: String, issue: Int) = "$paperTitle #$issue".cut(32)
+
         /** A section's first story needs its header, headline, byline and a couple of body lines. */
         private const val MIN_LINES_FOR_STORY_START = 5
     }
@@ -66,7 +70,7 @@ class BookRenderer(
         val book = ItemStack(Material.WRITTEN_BOOK)
         val meta = book.itemMeta as BookMeta
 
-        meta.setTitle("${newspaperConfig.title} #${newspaper.issueNumber}".take(32))
+        meta.setTitle(bookTitle(newspaperConfig.title, newspaper.issueNumber))
         meta.setAuthor(newspaperConfig.author)
         meta.setGeneration(BookMeta.Generation.ORIGINAL)
         meta.addPages(*layout(newspaper).map(::pageComponent).toTypedArray())
