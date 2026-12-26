@@ -3,6 +3,7 @@ package uk.ewancroft.chronicler.news
 import com.sun.net.httpserver.HttpServer
 import com.sun.net.httpserver.HttpExchange
 import uk.ewancroft.chronicler.config.WebConfig
+import uk.ewancroft.chronicler.util.cut
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.nio.charset.StandardCharsets
@@ -304,7 +305,7 @@ class WebRenderer(
                     <description>${escapeXml(story.body)}</description>
                     <link>$link</link>
                     <pubDate>$pubDate</pubDate>
-                    <guid isPermaLink="false">chronicler-${newspaper.issueNumber}-${escapeXml(story.headline.take(40))}</guid>
+                    <guid isPermaLink="false">chronicler-${newspaper.issueNumber}-${escapeXml(story.headline.cut(40))}</guid>
                 </item>
                 """
             }
